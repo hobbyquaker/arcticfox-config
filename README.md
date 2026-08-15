@@ -1,81 +1,174 @@
-# arcticfox-config
+# arcticfox-config-flatpak
 
-[![Dependency Status](https://david-dm.org/hobbyquaker/arcticfox-config/status.svg)](https://david-dm.org/hobbyquaker/arcticfox-config)
-[![devDependency Status](https://david-dm.org/hobbyquaker/arcticfox-config/dev-status.svg)](https://david-dm.org/hobbyquaker/arcticfox-config?type=dev)
-[![Build Status](https://travis-ci.org/hobbyquaker/arcticfox-config.svg?branch=master)](https://travis-ci.org/hobbyquaker/arcticfox-config)
-[![Github All Releases](https://img.shields.io/github/downloads/hobbyquaker/arcticfox-config/total.svg)]()
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](http://www.gnu.org/licenses/gpl-3.0)
 
-> Configuration Tool for Vape Battery Mods with Arcticfox Firmware. Works on MacOS and Linux.
+> Configuration Tool for Vape Battery Mods with Arcticfox Firmware.
 
-![Screenshot](screenshot.png "Screenshot")
-
-
-![Screenshot](screenshot2.png "Screenshot")
+This fork reworks hobbyquaker's Electron-based Linux/macOS [project](https://github.com/hobbyquaker/arcticfox-config) as a Rust [Tauri](https://tauri.app/) desktop app, packaging it as a more secure [Flatpak](https://flatpak.org) image for Linux because current npm is a minefield, Wine USB passthrough is a headache, and so is creating Windows VMs. The fork also adds quality-of-life improvements such as an eternally dark UI, Freedom Unit selection that works,
+Autofire as a multi-click/shortcut option, device auto-reconnect, and a "Lite" appearance mode for small devices.
 
 
-### Download
+![demo](demo.png)
+![Screenshot](Screenshot.png)
+![Screenshot_](Screenshot_.png)
 
-#### macOS
+## Download / Install
 
-##### homebrew
+### Linux (Flatpak)
 
-To install the latest version, use homebrew:
+A pre-built Flatpak bundle is available on the
+[releases page](https://github.com/VernaUpon74/arcticfox-config-rework/releases).
 
-`brew install hobbyquaker-arcticfox-config`
+#### Install from the `.flatpak` bundle
 
-##### Direct download
+```bash
+flatpak install --user arcticfox-config.flatpak
+```
 
-Go to the [latest release page](https://github.com/hobbyquaker/arcticfox-config/releases/latest) and download the 
-arcticfox-config-x.x.x.dmg file.
+#### Install from a local Flatpak repository
 
-#### Linux
+```bash
+flatpak remote-add --user --no-gpg-verify arcticfox-config-repo ./flatpak/repo
+flatpak install --user arcticfox-config-repo org.hobbyquaker.arcticfox-config
+```
 
-On the [latest release page](https://github.com/hobbyquaker/arcticfox-config/releases/latest) you can find a .deb file, 
-a .rpm file and a .tar.gz that should work on other distributions.
+#### Run
 
-For USB access with an unprivileged user you need udev rules, see 
-[Issue #25](https://github.com/hobbyquaker/arcticfox-config/issues/25)
-The .deb and .rpm packages install these udev rules automatically and create a group `arcticfox`. You have to add you 
-user to this group (`usermod -a -G arcticfox username`).
+```bash
+flatpak run org.hobbyquaker.arcticfox-config
+```
 
+#### USB permissions
 
-### Usage
+The Flatpak manifest requests `--device=all`, but HID access also requires udev rules for
+unprivileged users. Install the provided rules:
 
-Start the Application, connect your Arcticfox Device.
+```bash
+sudo cp flatpak/50-arcticfox-config.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
 
+Then unplug and reconnect your device.
 
-### Contributing
+### macOS
 
-Clone the repo, do `npm install` in the project root. Use `npm start` to start the application in debug mode.
-Depending on your installed Node.js version it might be necessary to rebuild the USB HID module:
-`npm run rebuild`.
+macOS builds are not currently produced by this fork. The original project provided a `.dmg` and
+Homebrew formula; see [hobbyquaker/arcticfox-config](https://github.com/hobbyquaker/arcticfox-config)
+for the upstream macOS instructions.
 
-If you want to do a build on your own you can find hints on dependencies in 
-[Issue #23](https://github.com/hobbyquaker/arcticfox-config/issues/23).
+## Building from source
 
+### Requirements
 
-### Related
+- Node.js 22 (LTS)
+- Rust stable toolchain
+- Flatpak Builder (for the Flatpak package)
+- `org.gnome.Platform` runtime 49 and matching SDK
+- `org.freedesktop.Sdk.Extension.node22`
+- `org.freedesktop.Sdk.Extension.rust-stable`
 
-* https://github.com/hobbyquaker/arcticfox-monitor - A device monitoring tool for vape battery mods with Arcticfox firmware. Works on macOS and Linux.
-* https://github.com/hobbyquaker/arcticfox - a Node module that abstracts the HID communication with the Arcticfox 
-firmware and is also used by this project.
-* https://github.com/hobbyquaker/dna-monitor - a macOS and Linux device config for battery mods with the DNA chipset.
+### Local development
 
+```bash
+npm install
+npm run tauri:dev
+```
 
-### Credits
+### Build a native release
 
-Based on the work of [NFE Team](https://nfeteam.org/)
+```bash
+npm install
+npm run sidecar:build
+npm run tauri:build -- --no-bundle
+```
 
-* https://github.com/maelstrom2001/ArcticFox
-* https://github.com/TBXin/NFirmwareEditor
+The binary is written to `src-tauri/target/release/arcticfox-config`.
+
+### Build the Flatpak
+
+```bash
+cd flatpak
+flatpak-builder --force-clean --repo=repo build-dir org.hobbyquaker.arcticfox-config.yml
+flatpak build-bundle repo arcticfox-config.flatpak org.hobbyquaker.arcticfox-config
+```
+
+## Usage
+
+Start the application and connect your Arcticfox device. The app will automatically detect the
+device and download its configuration. Use the tabs to edit profiles, power curves, TFR tables,
+and device settings, then click **Upload** to write the configuration back to the device.
+
+## Debug
+
+Work in progress. Issues welcome. 
+
+If device is not registering, plug in prior to startup.
+
+## Project structure
+
+- `src/` – Frontend source (HTML/CSS/JS, Vite build)
+- `src-tauri/` – Tauri Rust host
+- `sidecar/` – Node.js HID bridge run as a Tauri sidecar
+- `flatpak/` – Flatpak manifest, desktop entry, appdata, and udev rules
+- `public/` – Static assets (i18n, default config)
+
+## Fork differences
+
+Key deviations from the original `hobbyquaker/arcticfox-config` are documented inline with
+`DEVIATION` comments in:
+
+- `index.html`
+- `src/renderer.js`
+- `src-tauri/src/lib.rs`
+- `sidecar/hid-bridge.js`
+- `sidecar/afcfile.js`
+- `sidecar/patches/arcticfox+11.0.3.patch`
+
+Notable changes include:
+
+- Tauri 2.x desktop shell replacing Electron
+- Flatpak packaging with bundled Node.js sidecar for HID access
+- Dark UI by default. Up Material Yours
+- Autofire added to multi-click / shortcut dropdowns
+- Device auto-reconnect on unexpected disconnect
+- Lite mode support in Appearance settings
+
+## Contributing
+
+Clone the repo, run `npm install`, and use `npm run tauri:dev` for development.
+
+## Related
+
+- https://github.com/hobbyquaker/arcticfox-config – Original Electron application
+- https://github.com/hobbyquaker/arcticfox – Node module that abstracts HID communication with Arcticfox firmware
+- https://github.com/hobbyquaker/arcticfox-monitor – Device monitoring tool
+- https://github.com/hobbyquaker/dna-monitor – DNA chipset configuration tool
+- https://github.com/TBXin/NFirmwareEditor – NFE Team editor that this work is based on
+
+## Credits
+
+Based on the work of [NFE Team](https://nfeteam.org/) and [hobbyquaker](https://github.com/hobbyquaker/)
+
+- https://github.com/maelstrom2001/ArcticFox
+- https://github.com/TBXin/NFirmwareEditor
+- https://github.com/hobbyquaker/
 
 
 This software uses [Highcharts](http://www.highcharts.com/) which is free __only for non-commercial use__.
 
+Kimi Code assisted in software rewrite
 
-### License
+## Donations 
+
+Accepting cryptocurrency donations for rework
+- BTC bc1qpfq3c6hdflafccqmsl4v7ussvlw8pazpwez09m 
+- XMR 85YdUQXSMTgTeySZCyJjh9QTnzevgCHtZA6dhmFYMZqtE529pUZ5K8ceEC2ysaV2o4CuMuYtoaYPYdJfHYGX7m1WMgyM53i
+
+## License
 
 GPLv3
 
 Copyright (c) Sebastian Raff
+
+![TuxAndFox](Tux&Fox.png)

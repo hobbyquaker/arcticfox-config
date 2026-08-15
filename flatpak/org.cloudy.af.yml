@@ -1,0 +1,72 @@
+app-id: org.cloudy.af
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.node22
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: arcticfox-config
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --device=all
+  - --filesystem=xdg-documents
+  - --persist=.config/arcticfox-config
+  - --talk-name=org.freedesktop.portal.Desktop
+  - --talk-name=org.freedesktop.portal.FileChooser
+  - --env=PATH=/app/bin:/usr/bin
+
+modules:
+  - name: arcticfox-config
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/node22/bin:/usr/lib/sdk/rust-stable/bin
+      build-args:
+        - --share=network
+      env:
+        CARGO_HOME: /run/build/arcticfox-config/cargo
+        CARGO_BUILD_JOBS: "1"
+    sources:
+      - type: dir
+        path: ..
+        dest: source
+    build-commands:
+      - |
+        cd source
+        # Clean any host artifacts that may have been copied in.
+        rm -rf node_modules src-tauri/target dist sidecar/node_modules
+        # Install Node dependencies from lock files.
+        npm ci
+        cd sidecar
+        npm ci
+        cd ..
+        # Build Tauri release (also builds frontend via beforeBuildCommand and embeds assets).
+        npm run tauri:build -- --no-bundle
+        # Install application files.
+        install -Dm755 src-tauri/target/release/arcticfox-config /app/bin/arcticfox-config
+        install -Dm644 flatpak/org.cloudy.af.desktop /app/share/applications/org.cloudy.af.desktop
+        install -Dm644 flatpak/org.cloudy.af.appdata.xml /app/share/metainfo/org.cloudy.af.metainfo.xml
+        install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/org.cloudy.af.png
+        # Bundle sidecar resources and Node runtime.
+        mkdir -p /app/lib/arcticfox-config/resources
+        cp -r sidecar /app/lib/arcticfox-config/resources/
+        cp -r public/i18n /app/lib/arcticfox-config/resources/
+        cp public/default.afc.json /app/lib/arcticfox-config/resources/
+        cp "public/Tux&Foxx.png" /app/lib/arcticfox-config/resources/
+        # Strip dev tooling, documentation, examples, tests, and platform-specific
+        # native prebuilds from the sidecar to reduce the Flatpak size.
+        cd /app/lib/arcticfox-config/resources/sidecar
+        npm prune --production
+        # npm's file: override for put can leave a broken symlink after prune;
+        # replace it with a real copy of the local zero-initialized replacement.
+        rm -rf node_modules/put
+        cp -r put-replacement node_modules/put
+        rm -rf patches node_modules/patch-package
+        rm -rf node_modules/node-hid/prebuilds/darwin-x64 \
+               node_modules/node-hid/prebuilds/darwin-arm64 \
+               node_modules/node-hid/prebuilds/win32-x64 \
+               node_modules/node-hid/prebuilds/win32-ia32 \
+               node_modules/node-hid/prebuilds/linux-arm
+        rm -rf node_modules/*/{README*,readme*,examples,example,tests,test,docs,doc,.github,*.md}
+        rm -f node_modules/arcticfox/{test.json,vtcmini.afc.json}
+        install -Dm755 /usr/lib/sdk/node22/bin/node /app/bin/node

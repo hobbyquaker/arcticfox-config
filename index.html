@@ -3,8 +3,6 @@
   <head>
     <meta charset="UTF-8">
     <title>Arcticfox Config</title>
-    <link rel="stylesheet" href="node_modules/photonkit/dist/css/photon.css">
-    <link rel="stylesheet" href="style.css">
   </head>
 
   <body>
@@ -17,13 +15,13 @@
     <p data-lang="Message.ConnectDevice"></p>
     <p>&nbsp;</p>
     <p>
-      <a id="link-download" data-lang="ConnectAndDownloadLink">Connect and Download configuration</a>
+      <a id="link-download" href="#" data-lang="ConnectAndDownloadLink">Connect and Download configuration</a>
     </p>
     <p>
-      <a id="link-new" data-lang="NewConfigurationLink">Create new configuration</a>
+      <a id="link-new" href="#" data-lang="NewConfigurationLink">Create new configuration</a>
     </p>
     <p>
-      <a id="link-open" data-lang="OpenConfigurationLink">Open existing configuration</a>
+      <a id="link-open" href="#" data-lang="OpenConfigurationLink">Open existing configuration</a>
     </p>
   </div>
   <div class="window">
@@ -233,6 +231,9 @@
                 </td>
                 <td class="c4"></td>
               </tr>
+              <!-- DEVIATION: The IsCelcius selector is not present in the original fork.
+                   It controls bit 0x20 of the profile Flags field, supported by current
+                   ArcticFox firmware builds. -->
               <tr class="fox-tconly">
                 <td class="c1" data-lang="Profile.TemperatureLabel">Temperature</td>
                 <td class="c2">
@@ -433,7 +434,7 @@
                   <td class="c1" data-lang="Screen.Appearance.ChargeExtraLabel">Charge Extra</td>
                   <td class="c2">
                     <select class="fox-val" id="ChargeExtraType">
-                      <option value="0" data-lang="ChargeScreenExtra.None"</option>
+                      <option value="0" data-lang="ChargeScreenExtra.None"></option>
                       <option value="1" data-lang="ChargeScreenExtra.AnalogClock">Clock A</option>
                       <option value="2" data-lang="ChargeScreenExtra.DigitalClock">Clock D</option>
                       <option value="3" data-lang="ChargeScreenExtra.Logo">Logo</option>
@@ -1487,6 +1488,9 @@
                 </tr>
               </table>
             </div>
+            <!-- DEVIATION: The "Autofire" click action is not present in the original
+                 hobbyquaker/arcticfox-config fork. It is added here for newer ArcticFox
+                 firmware builds; the option value (20) matches sidecar/afcfile.js. -->
             <div class="subview" id="view-controls-multiclicks" style="display:none">
               <div style="height: 12px"></div>
               <h5 style="padding-left:12px" data-lang="Controls.MultiClicks.VWModeClicksLabel">VW Mode Fire Button Multi Clicks</h5>
@@ -1496,6 +1500,8 @@
                   <td class="c2">
                     <select class="fox-val" id="ClicksVW0">
                       <option value="0" data-lang="ClickActions.None">None</option>                      
+                      <option disabled>──────────</option>
+                      <option value="20" data-lang="ClickActions.Autofire">Autofire</option>
                       <option disabled>──────────</option>
                       <option value="7" data-lang="ClickActions.MainMenu">MainMenu</option>
                       <option value="1" data-lang="ClickActions.Edit">Edit</option>
@@ -1533,6 +1539,8 @@
                     <select class="fox-val" id="ClicksVW1">
                       <option value="0" data-lang="ClickActions.None">None</option>                      
                       <option disabled>──────────</option>
+                      <option value="20" data-lang="ClickActions.Autofire">Autofire</option>
+                      <option disabled>──────────</option>
                       <option value="7" data-lang="ClickActions.MainMenu">MainMenu</option>
                       <option value="1" data-lang="ClickActions.Edit">Edit</option>
                       <option value="8" data-lang="ClickActions.PreheatMenu">PreheatEdit</option>
@@ -1568,6 +1576,8 @@
                   <td class="c2">
                     <select class="fox-val" id="ClicksVW2">
                       <option value="0" data-lang="ClickActions.None">None</option>                      
+                      <option disabled>──────────</option>
+                      <option value="20" data-lang="ClickActions.Autofire">Autofire</option>
                       <option disabled>──────────</option>
                       <option value="7" data-lang="ClickActions.MainMenu">MainMenu</option>
                       <option value="1" data-lang="ClickActions.Edit">Edit</option>
@@ -1608,6 +1618,8 @@
                     <select class="fox-val" id="ClicksTC0">
                       <option value="0" data-lang="ClickActions.None">None</option>                      
                       <option disabled>──────────</option>
+                      <option value="20" data-lang="ClickActions.Autofire">Autofire</option>
+                      <option disabled>──────────</option>
                       <option value="7" data-lang="ClickActions.MainMenu">MainMenu</option>
                       <option value="1" data-lang="ClickActions.Edit">Edit</option>
                       <option value="8" data-lang="ClickActions.PreheatMenu">PreheatEdit</option>
@@ -1644,6 +1656,8 @@
                     <select class="fox-val" id="ClicksTC1">
                       <option value="0" data-lang="ClickActions.None">None</option>                      
                       <option disabled>──────────</option>
+                      <option value="20" data-lang="ClickActions.Autofire">Autofire</option>
+                      <option disabled>──────────</option>
                       <option value="7" data-lang="ClickActions.MainMenu">MainMenu</option>
                       <option value="1" data-lang="ClickActions.Edit">Edit</option>
                       <option value="8" data-lang="ClickActions.PreheatMenu">PreheatEdit</option>
@@ -1679,6 +1693,8 @@
                   <td class="c2">
                     <select class="fox-val" id="ClicksTC2">
                       <option value="0" data-lang="ClickActions.None">None</option>                      
+                      <option disabled>──────────</option>
+                      <option value="20" data-lang="ClickActions.Autofire">Autofire</option>
                       <option disabled>──────────</option>
                       <option value="7" data-lang="ClickActions.MainMenu">MainMenu</option>
                       <option value="1" data-lang="ClickActions.Edit">Edit</option>
@@ -1736,6 +1752,8 @@
                     <select class="fox-val" id="ShortcutsVW0InStandby">
                       <option value="0" data-lang="ClickActions.None">None</option>                      
                       <option disabled>──────────</option>
+                      <option value="20" data-lang="ClickActions.Autofire">Autofire</option>
+                      <option disabled>──────────</option>
                       <option value="7" data-lang="ClickActions.MainMenu">MainMenu</option>
                       <option value="1" data-lang="ClickActions.Edit">Edit</option>
                       <option value="8" data-lang="ClickActions.PreheatMenu">PreheatEdit</option>
@@ -1772,6 +1790,8 @@
                     <select class="fox-val" id="ShortcutsVW1InStandby">
                       <option value="0" data-lang="ClickActions.None">None</option>                      
                       <option disabled>──────────</option>
+                      <option value="20" data-lang="ClickActions.Autofire">Autofire</option>
+                      <option disabled>──────────</option>
                       <option value="7" data-lang="ClickActions.MainMenu">MainMenu</option>
                       <option value="1" data-lang="ClickActions.Edit">Edit</option>
                       <option value="8" data-lang="ClickActions.PreheatMenu">PreheatEdit</option>
@@ -1807,6 +1827,8 @@
                   <td class="c2">
                     <select class="fox-val" id="ShortcutsVW2InStandby">
                       <option value="0" data-lang="ClickActions.None">None</option>                      
+                      <option disabled>──────────</option>
+                      <option value="20" data-lang="ClickActions.Autofire">Autofire</option>
                       <option disabled>──────────</option>
                       <option value="7" data-lang="ClickActions.MainMenu">MainMenu</option>
                       <option value="1" data-lang="ClickActions.Edit">Edit</option>
@@ -1936,6 +1958,8 @@
                     <select class="fox-val" id="ShortcutsTC0InStandby">
                       <option value="0" data-lang="ClickActions.None">None</option>                      
                       <option disabled>──────────</option>
+                      <option value="20" data-lang="ClickActions.Autofire">Autofire</option>
+                      <option disabled>──────────</option>
                       <option value="7" data-lang="ClickActions.MainMenu">MainMenu</option>
                       <option value="1" data-lang="ClickActions.Edit">Edit</option>
                       <option value="8" data-lang="ClickActions.PreheatMenu">PreheatEdit</option>
@@ -1972,6 +1996,8 @@
                     <select class="fox-val" id="ShortcutsTC1InStandby">
                       <option value="0" data-lang="ClickActions.None">None</option>                      
                       <option disabled>──────────</option>
+                      <option value="20" data-lang="ClickActions.Autofire">Autofire</option>
+                      <option disabled>──────────</option>
                       <option value="7" data-lang="ClickActions.MainMenu">MainMenu</option>
                       <option value="1" data-lang="ClickActions.Edit">Edit</option>
                       <option value="8" data-lang="ClickActions.PreheatMenu">PreheatEdit</option>
@@ -2007,6 +2033,8 @@
                   <td class="c2">
                     <select class="fox-val" id="ShortcutsTC2InStandby">
                       <option value="0" data-lang="ClickActions.None">None</option>                      
+                      <option disabled>──────────</option>
+                      <option value="20" data-lang="ClickActions.Autofire">Autofire</option>
                       <option disabled>──────────</option>
                       <option value="7" data-lang="ClickActions.MainMenu">MainMenu</option>
                       <option value="1" data-lang="ClickActions.Edit">Edit</option>
@@ -2176,7 +2204,7 @@
                 <tr>
                   <td class="c1" data-lang="Advanced.Settings.PowerLimitLabel">Power Limit</td>
                   <td class="c2">
-                    <input class="fox-val" type="number" max="400" step="0.1" id="PowerLimit"> <span data-lang="Profile.WattsLabel">W</span>
+                    <input class="fox-val" type="number" max="1400" step="0.1" id="PowerLimit"> <span data-lang="Profile.WattsLabel">W</span>
                   </td>
                   <td class="c3"></td>
                   <td class="c4"></td>
@@ -2393,24 +2421,22 @@
 
     <footer class="toolbar toolbar-footer">
       <div class="toolbar-actions">
-        <button id="download-settings" class="btn btn-default" data-lang="DownloadButton">
+        <a href="#" id="download-settings" class="btn btn-default" data-lang="DownloadButton" onclick="downloadSettings(); return false;">
           Download Settings
-        </button>
-        <button id="upload-settings" class="btn btn-default" data-lang="UploadButton">
+        </a>
+        <a href="#" id="upload-settings" class="btn btn-default" data-lang="UploadButton" onclick="uploadSettings(); return false;">
           Upload Settings
-        </button>
-        <button id="reset-settings" class="btn btn-default" data-lang="ResetButton">
+        </a>
+        <a href="#" id="reset-settings" class="btn btn-default" data-lang="ResetButton" onclick="resetSettings(); return false;">
           Reset Settings
-        </button>
+        </a>
       </div>
       <div id="connection-status">
-        <span data-lang="Status.Device">Device</span>  <span data-lang="Status.Disconnected">is disconnected</span> 
+        <span data-lang="Status.Device">Device</span>  <span data-lang="Status.Disconnected">is disconnected</span>
       </div>
     </footer>
 
   </div>
   </body>
-  <script>
-    require('./renderer.js');
-  </script>
+  <script type="module" src="/src/renderer.js"></script>
 </html>
